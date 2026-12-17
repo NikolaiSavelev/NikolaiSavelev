@@ -73,6 +73,11 @@
   }
 
   const db = {
+    async saveVoice(rows){
+      const r=await fetch("/api/voice-money",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({rows})});
+      if(!r.ok)throw {code:"unavailable"};
+      await refresh();
+    },
     collection(c) {
       return {
         path: c,
@@ -117,7 +122,7 @@
       ["Продукты", /продукт|магазин|пят[её]рочк|магнит|перекр[её]ст|ашан|лент[аеуы]|еда|еду|хлеб|молок|овощ|фрукт|мяс/],
       ["Кафе и доставка", /кафе|ресторан|доставк|кофе|пицц|суши|роллы|бургер|обед в|столов/],
       ["Дом и ЖКХ", /квартир|жкх|коммунал|квартплат|свет(?:(?<![а-яёА-ЯЁa-zA-Z0-9])(?=[а-яёА-ЯЁa-zA-Z0-9])|(?<=[а-яёА-ЯЁa-zA-Z0-9])(?![а-яёА-ЯЁa-zA-Z0-9]))|электричеств|газ(?:(?<![а-яёА-ЯЁa-zA-Z0-9])(?=[а-яёА-ЯЁa-zA-Z0-9])|(?<=[а-яёА-ЯЁa-zA-Z0-9])(?![а-яёА-ЯЁa-zA-Z0-9]))|вод[аеуы](?:(?<![а-яёА-ЯЁa-zA-Z0-9])(?=[а-яёА-ЯЁa-zA-Z0-9])|(?<=[а-яёА-ЯЁa-zA-Z0-9])(?![а-яёА-ЯЁa-zA-Z0-9]))|аренд|ремонт|мебел/],
-      ["Транспорт", /бензин|топлив|заправк|такси|метро|автобус|машин|парковк|шиномонтаж|проезд/],
+      ["Помощники", /помощник|рабочему|бригаде/], ["Транспорт", /заправил|бензин|топлив|заправк|такси|метро|автобус|машин|парковк|шиномонтаж|проезд/],
       ["Дети", /дет(ям|ей|и)|ребён|ребен|сын|доч|школ|садик|детск|кружок|секци|игрушк/],
       ["Здоровье", /аптек|врач|лекарств|клиник|стоматолог|анализ|больниц/],
       ["Одежда", /одежд|обув|куртк|джинс|кроссовк|плать|футболк|ботин/],
@@ -126,7 +131,7 @@
       ["Подарки", /подар/],
       ["Кредиты", /кредит|ипотек|долг|рассрочк/],
     ];
-    const IN_CATS = [["Премия", /премиальн|премию|премия|премии|бонус|тринадцат/], ["Зарплата", /зарплат|аванс|оклад|отпускн|больничн/], ["Подработка", /подработ|халтур|заказ/], ["Возвраты и кэшбэк", /вернул|возврат|кэшб[эе]к|кешб[эе]к/], ["Подарки", /подар/]];
+    const IN_CATS = [["Оплата за объект", /объект|монтаж|от заказчика/], ["Премия", /премиальн|премию|премия|премии|бонус|тринадцат/], ["Зарплата", /зарплат|аванс|оклад|отпускн|больничн/], ["Подработка", /подработ|халтур|заказ/], ["Возвраты и кэшбэк", /вернул|возврат|кэшб[эе]к|кешб[эе]к/], ["Подарки", /подар/]];
 
     function amountOf(s) {
       const t = s.toLowerCase().replace(/(\d)\s+(?=\d{3}(?:(?<![а-яёА-ЯЁa-zA-Z0-9])(?=[а-яёА-ЯЁa-zA-Z0-9])|(?<=[а-яёА-ЯЁa-zA-Z0-9])(?![а-яёА-ЯЁa-zA-Z0-9])))/g, "$1");
@@ -134,7 +139,7 @@
       if (m) {
         let n = parseFloat(m[1].replace(",", "."));
         if (m[2]) n *= /млн|миллион/.test(m[2]) ? 1e6 : 1000;
-        if (n > 0) return { value: Math.round(n), raw: m[0] };
+        if (n > 0) return { value: Math.round(n*100)/100, raw: m[0] };
       }
       m = t.match(new RegExp("(" + Object.keys(WORDNUM).join("|") + ")\\s+(тысяч[аиу]?|тыщ[иу]?)"));
       if (m) return { value: Math.round(WORDNUM[m[1]] * 1000), raw: m[0] };
@@ -259,7 +264,29 @@
     const GOAL_TITLE = { income: "Заработать", expense: "Траты не больше", save: "Отложить" };
     const fmtRub = (n) => new Intl.NumberFormat("ru-RU").format(Math.round(n)) + " ₽";
 
+    // Normalize spoken Russian numbers and split consecutive money operations, preserving decimal commas.
+    function financialPhrases(text){
+      const values={...WORDNUM,одна:1,одиннадцать:11,двенадцать:12,тринадцать:13,четырнадцать:14,пятнадцать:15,шестнадцать:16,семнадцать:17,восемнадцать:18,девятнадцать:19,двадцать:20,тридцать:30,сорок:40,пятьдесят:50,шестьдесят:60,семьдесят:70,восемьдесят:80,девяносто:90,сто:100,двести:200,триста:300,четыреста:400,пятьсот:500,шестьсот:600,семьсот:700,восемьсот:800,девятьсот:900};
+      const word = new RegExp("(?<![а-яё])(?:(?:"+Object.keys(values).join("|")+")(?![а-яё])(?:[ \\t]+(?=[а-яё])|$|(?=[^а-яё]))){1,3}","gi");
+      const t=text.replace(word,part=>String(part.trim().toLowerCase().split(/\s+/).reduce((total,x)=>total+values[x],0))+" ")
+        .replace(/(\d+)\s*тысяч[аиу]?\s+(\d{3})(?!\d)/gi,(_,a,b)=>String(Number(a)*1000+Number(b)))
+        .replace(/(\d)\s+тыщ[иу]?/gi,"$1 тысяч")
+        .replace(/(\d)\s+руб(?:лей|ля|ль)?\s+(\d{1,2})\s+коп(?:еек|ейку|ейки)?/gi,(_,n,c)=>n+","+c.padStart(2,"0")+" руб.")
+        .replace(/(\d)\s+руб\./gi,"$1 рублей")
+        .replace(/(\d)\s+тыс\./gi,"$1 тысяч");
+      const pieces=t.replace(/помощнику\s+(отдал[аи]?|заплатил[аи]?|перев[её]л[аи]?)/gi,"$1 помощнику").split(/\s+и\s+(?=\d)|(?<!\d),\s*|,(?!\d)\s*|[;\n]+|\s+(?:и\s+)?(?=(?:купил|потратил|заправил|заплатил|получил|заработал|отложил|снял|оплатил|отдал|внес[лё]|внёс))/i);
+      const merged=[];
+      for(const p of pieces){
+        if(!p.trim())continue;
+        const prev=merged.at(-1);
+        if(prev && (!amountOf(prev)||!amountOf(p)))merged[merged.length-1]=prev+" "+p.trim();
+        else merged.push(p.trim());
+      }
+      return merged.join(". ");
+    }
+
     function parse(text, ctx) {
+      if(ctx.mode==="money")text=financialPhrases(text);
       const people = ctx.people || [], me = ctx.me || null, funds = ctx.funds || [];
       const parts = String(text || "").replace(/\n+/g, ". ").split(/(?<=[.!?;])\s+|\s+(?:а ещё|а еще|ещё нужно|еще нужно|потом|и ещё|и еще)\s+/i).map((x) => x.trim()).filter(Boolean);
       const items = [];
@@ -267,8 +294,9 @@
         s = s.replace(/[.!?;]+$/, "");
         const low = s.toLowerCase();
         if (!low.replace(/[^а-яёa-z0-9]/g, "")) continue;
-        const dt = dateOf(s);
-        const tm = timeOf(s);
+        let dt = dateOf(s);
+        if(ctx.mode==="money" && dt && dt.date>plusDays(0) && /\d+\s+[а-яё]+/i.test(s) && !/завтра|через/i.test(s) && MONTHS.some(m=>new RegExp("\\d+\\s+"+m,"i").test(s)))dt.date=String(+dt.date.slice(0,4)-1)+dt.date.slice(4);
+        const tm = ctx.mode==="money"?null:timeOf(s);
         const wh = whoOf(s, people, me);
         // strip date/time first so "25 июня" or "в 10" never count as money
         let work = s.replace(/(\d)\s+(?=\d{3}(?!\d))/g, "$1");
@@ -280,7 +308,7 @@
         const catHit = OUT_CATS.find(([, re]) => re.test(low));
         let kind = "task";
         if (/отлож|в копилк|в подушк|накопил|положил[аи]? на сч[её]т/.test(low) && amt) kind = "save";
-        else if (/взял[аи]? из копилк|снял[аи]? с копилк|из копилки/.test(low) && amt) kind = "save";
+        else if (/взял[аи]? из копилк|снял[аи]? с копилк|из подушк|из копилки/.test(low) && amt) kind = "save";
         else if (amt && /зарплат|аванс|преми|получил|пришл[аио]|пришел|пришёл|заработал|вернул|кэшб|кешб|доход|подработ|перевел[аи]? нам|подарил[аи]? нам/.test(low)) kind = "income";
         else if (/(?:(?<![а-яёА-ЯЁa-zA-Z0-9])(?=[а-яёА-ЯЁa-zA-Z0-9])|(?<=[а-яёА-ЯЁa-zA-Z0-9])(?![а-яёА-ЯЁa-zA-Z0-9]))цель(?:(?<![а-яёА-ЯЁa-zA-Z0-9])(?=[а-яёА-ЯЁa-zA-Z0-9])|(?<=[а-яёА-ЯЁa-zA-Z0-9])(?![а-яёА-ЯЁa-zA-Z0-9]))|хочу|хотим|мечта|накопить|научиться|к лету|к новому году|за год/.test(low)) kind = "goal";
         else if (amt && !planned && amt.value >= 10 && (spentPast || catHit || /расход|покупк|рубл|₽/.test(low))) kind = "expense";
@@ -293,7 +321,7 @@
         let title = work;
         if (wh) title = title.replace(new RegExp(wh.raw.source, "i"), " ");
         title = title.replace(/^(мне|нам|надо|нужно|не забыть|обязательно|пожалуйста)\s+/i, "").replace(/\s+(надо|нужно)\s+/i, " ");
-        const item = { kind, who: wh ? wh.who : (me || "both"), date: dt ? dt.date : null, time: tm ? tm.time : null, goal: null, amount: null, category: null, fund: null };
+        const item = { kind, who: wh ? wh.who : (ctx.mode==="money" && /^\d/.test(s) && items.length ? items.at(-1).who : me || "both"), date: dt ? dt.date : null, time: tm ? tm.time : null, goal: null, amount: null, category: null, fund: null };
 
         if (kind === "goal") {
           let gw = rg ? work.replace(new RegExp(rg.raw.source, "i"), " ") : work;
@@ -336,7 +364,7 @@
             .replace(/^\s*(на|за|в)\s+/i, "");
           note = clean(note.replace(/\s+(на|за)\s*$/i, ""));
           if (kind === "save") {
-            const f = funds.find((x) => { const st = (x.title || "").toLowerCase().slice(0, 5); return st.length >= 3 && low.includes(st); });
+            const f = funds.find(x=>x.kind==="cushion"&&/подушк/.test(low)) || funds.find(x=>String(x.title||"").toLowerCase().split(/\s+/).some(w=>w.length>=4 && low.includes(w.slice(0,5))));
             item.fund = f ? f.id : (funds.length === 1 ? funds[0].id : null);
             note = clean(note.replace(/(в|из)\s+копилк[уиа]/i, ""));
           } else {
@@ -461,7 +489,7 @@
     bell.className = "bell";
     bell.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span></span>';
     wrap.append(bell, who);
-    const label = (t, cls) => { bell.querySelector("span").textContent = t; bell.className = "bell" + (cls ? " " + cls : ""); bell.title = t; };
+    const label = (t, cls) => { bell.querySelector("span").textContent = t; bell.className = "bell" + (cls ? " " + cls : ""); bell.title = t;bell.setAttribute("aria-label",t); };
 
     const pushOk = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
     if (!pushOk) {
@@ -574,6 +602,12 @@
     const statusEl = document.getElementById("capStatus");
     const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
     if (!mic || !ta || (!canRecord && !SR)) return;
+    let pending=false,processing=false;
+    window.familyMic={
+      begin:()=>{ if(!rec&&!pending&&!processing) start(); },
+      cancel:()=>{if(rec)stop(true);},
+      active:()=>!!rec||pending||processing
+    };
 
     const status = (msg, err, busy) => {
       if (!statusEl) return;
@@ -622,16 +656,20 @@
     let rec = null; // { stream, recorder, chunks, ctx, raf, started, sr, srText, cancelled, timer }
 
     async function start() {
-      if (rec) return;
+      if (rec||pending||processing) return;
       status("");
-      if (!canRecord) return startSpeechOnly();
+      if (SR&&(!canRecord||!window.__standalone)) return startSpeechOnly();
+      if(!canRecord||!stt&&!SR){status("Используйте микрофон на клавиатуре телефона или введите текст.",true);return;}
+      pending=true;
       let stream;
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
       } catch (e) {
-        status("Нет доступа к микрофону. Разрешите его в настройках браузера для этого сайта.", true);
+        pending=false;status("Нет доступа к микрофону. Разрешите его в настройках браузера для этого сайта.", true);
         return;
       }
+      pending=false;
+      if(capture.hidden){stream.getTracks().forEach(t=>t.stop());return;}
       const mime = pickMime();
       let recorder;
       try { recorder = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 64000 }) : new MediaRecorder(stream); }
@@ -714,7 +752,7 @@
       if (secs < 0.8) { status("Слишком коротко. Нажмите на микрофон и говорите, потом «Готово».", true); return; }
 
       if (stt) {
-        status("Распознаю запись…", false, true);
+        processing=true; status("Распознаю запись…", false, true);
         const blob = new Blob(r.chunks, { type: (r.recorder.mimeType || "audio/webm").split(";")[0] });
         try {
           const res = await fetch("/api/transcribe", { method: "POST", headers: { "content-type": blob.type || "audio/webm" }, body: blob });
@@ -725,7 +763,7 @@
         } catch (e) {
           if (r.srText && insert(r.srText)) status("Сервер распознавания не ответил, вставил черновой текст — проверьте его.", true);
           else status("Не получилось распознать. Проверьте интернет и попробуйте ещё раз.", true);
-        }
+        } finally {processing=false;}
       } else if (r.srText.trim()) {
         insert(r.srText);
         autoParse();
@@ -740,8 +778,9 @@
       sr.lang = "ru-RU"; sr.continuous = true; sr.interimResults = false;
       rec = { started: Date.now(), srText: "", cancelled: false, recorder: { state: "recording", stop() { this.state = "inactive"; try { sr.stop(); } catch (e) {} finish(); } }, chunks: [] };
       sr.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal && rec) rec.srText += e.results[i][0].transcript + ". "; };
-      sr.onerror = (e) => { if (e.error === "not-allowed") { status("Нет доступа к микрофону.", true); stop(true); } };
-      try { sr.start(); } catch (e) { rec = null; return; }
+      sr.onerror = () => { if (rec) stop(true); status("Используйте микрофон клавиатуры или введите текст.", true); };
+      sr.onend=()=>{if(rec&&rec.recorder.state==="recording")stop(false)};
+      try { sr.start(); } catch (e) { rec = null;status("Используйте микрофон на клавиатуре телефона.",true);return; }
       bar.hidden = false;
       mic.classList.add("on");
       if (fab) fab.classList.add("on");
