@@ -1066,6 +1066,118 @@ h1,h2,h3,.brand-name,.cap-label,.col-head h2,.goal h3,.group>h3,.sec-title,.pane
  *,*::before,*::after { transition-duration:.01ms!important;animation-duration:.01ms!important; }
 }
 
+:root{--green:#086652;--foam:#e6f5ef;--expense:#b04335;--ink:#172f2e;--muted:#516966;--line:#dfebe7;--bg:#f2f6f5;--accent:var(--green);--accent-soft:var(--foam)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--green:#7cd9bd;--foam:#1a3b34;--expense:#ffad9d;--ink:#f5faf9;--muted:#b0c5c2;--line:#344744;--bg:#101c1d;--surface:#192728}}
+.wrap{gap:16px;max-width:1050px}
+.wrap>*{min-width:0}
+body.simple #hero,body.simple #chips,body.simple #capture,body.simple #fab{display:none!important}
+#tabs{flex:1;justify-content:space-around}
+#tabs button.tab{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;color:var(--muted);font-size:.94rem;min-height:44px}
+#tabs button.tab[aria-selected=true]{background:var(--foam);color:var(--green)}
+.hpage,.hgrid,.hgrid>div,.hmenu,body.simple #view{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-content:start}
+.hgrid{grid-template-columns:1.08fr 1fr;align-items:start}
+.hgrid>div{min-width:0}
+.hhero,.hbox,#houseForm{border-radius:23px;box-shadow:0 3px 14px #0d372e06;border:1px solid var(--line);background:var(--surface);padding:22px;min-width:0;overflow-wrap:anywhere}
+.hhero{position:relative;overflow:hidden;background:linear-gradient(116deg,#083c3b,#0c554d 67%,#147365);padding:24px 32px 28px;color:white;border:none;isolation:isolate}
+.hhero:before{content:"";position:absolute;z-index:-1;width:700px;height:480px;right:-290px;top:-202px;transform:rotate(-30deg);background:repeating-radial-gradient(ellipse at center,transparent 0 10px,#98e7cb26 11px,transparent 12px 16px);border-radius:50%;mask-image:linear-gradient(to left,#000 40%,transparent)}
+.hspread,.htitle,.hline,.hbuttons,.htitle h2{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hhero>.hspread{font-size:.9rem;color:#c2e8de;font-weight:550}
+.hhero h1{margin:14px 0 2px;font:500 1.08rem/1.3 var(--f-body);color:#ebfffa;letter-spacing:-.01em!important}
+.hamount{font-size:clamp(2.2rem,6vw,3.55rem);font-weight:700;letter-spacing:-.055em;line-height:1.15}
+.hdaily{color:#bbefde;margin-top:5px;font-size:1rem}
+.hinfo,.hb{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;line-height:1.2;border:0;border-radius:13px;background:none;font-weight:650;min-height:42px;color:var(--green);padding:9px 11px;font-size:.91rem}
+.hinfo{color:#cff6e8;padding:4px;min-height:32px}
+.hb.soft,.hb:hover{background:var(--foam)}
+.hb.primary{background:#086652;color:#fff;min-height:50px;font-size:1rem}
+.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid #ffffff38;padding-top:16px;margin:22px 0 0}
+.hstats span,.hbox small,.hnote,#houseForm small{display:block;color:var(--muted);font-size:.9rem;line-height:1.45}
+.hstats span{color:#c8e8e1}
+.hstats b{font-size:1.3rem;line-height:1.45;font-variant-numeric:tabular-nums}
+.hstats>div:first-child b{color:#94f2cf}
+.hstats>div:nth-child(2) b{color:#ffcabf}
+.hpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hhero>.hpair{margin-top:20px}
+.hpair>.hb{background:#b2f5d9;color:#104139;font-size:1.05rem;min-height:50px}
+.hpair>.hb:last-child{background:#fff;color:#923d2d}
+.hb:active{transform:scale(.98)}
+.hcalc{margin-top:18px;font-size:.92rem;background:#002a2980;border-radius:14px;padding:14px}
+.hcalc .hspread{margin:6px 0}.hcalc p{margin:12px 0}
+.htitle h2,#houseForm h2{font-size:1.18rem;margin:0;color:var(--ink);justify-content:start;line-height:1.2}
+.htitle svg,.hline svg{color:var(--green);flex:none}
+.htitle{margin-bottom:10px;min-height:38px}
+.htitle .hb{padding:5px 0;min-width:max-content}
+.hline,.hpot{padding:12px 0}
+.hline+.hline,.hpot+.hpot,.hpot+.hline{border-top:1px solid var(--line)}
+.hline>div:last-child{text-align:right;flex-shrink:0;max-width:50%}
+.hbox strong,.hbox b{font-weight:650;font-size:1rem}
+.hbox small{margin-top:3px}
+.hbuttons{justify-content:start;flex-wrap:wrap;margin-top:10px;gap:6px}
+.hbuttons>*{max-width:100%}.hbuttons .inp,.hbuttons .sel{flex:1 1 130px;min-width:0}
+.hnote{margin:8px 0}
+.hpot:last-child{padding-bottom:0}
+.hpot progress{display:block;appearance:none;background:var(--foam);border:none;border-radius:10px;overflow:hidden;width:100%;height:9px;margin:12px 0 9px;accent-color:#12a27f}
+.hpot progress::-webkit-progress-bar{background:var(--foam)}
+.hpot progress::-webkit-progress-value{background:#13a17d;border-radius:8px}
+.hpot b,.hin{color:var(--green)}.hout,.herror{color:var(--expense)}
+.hlist{padding:0;list-style:none}.hday{margin:20px 0 6px;color:var(--muted);font-weight:600}
+.hmenu{grid-template-columns:1fr 1fr;gap:10px}
+#houseForm{color:var(--ink);width:min(460px,94vw);max-height:92dvh;margin:auto;box-shadow:0 18px 60px #00262130}
+#houseForm::backdrop{background:#06252475;backdrop-filter:blur(4px)}
+#houseForm form{display:grid;gap:13px;grid-template-columns:minmax(0,1fr)}
+#houseForm label{display:grid;gap:5px;min-width:0;font-weight:550;font-size:.9rem}
+#houseForm .inp,#houseForm .sel{width:100%;min-width:0;min-height:48px;font-size:1rem}
+#houseForm input[name=amount]{font-size:1.5rem;font-weight:650}
+.herror:empty{display:none}
+@media(max-width:760px){
+ .wrap,.hpage,.hgrid,.hgrid>div,body.simple #view{gap:12px}
+ body.simple .bar{display:contents}
+ #tabs button.tab{font-size:.76rem;gap:4px}
+ .hgrid,.hmenu{grid-template-columns:minmax(0,1fr)}
+ .hgrid>div{display:contents}
+ .hgrid>div:first-child>section:last-child{order:3}
+ .hbox,#houseForm{padding:16px;border-radius:18px}
+ .hhero{padding:14px 18px 19px;border-radius:20px}
+ .hhero:before{right:-407px;opacity:.76}
+ .hhero h1{margin-top:9px;font-size:.98rem}
+ .hamount{font-size:clamp(1.85rem,9.7vw,2.65rem)}
+ .hdaily{font-size:.9rem}
+ .hstats{gap:6px;margin-top:17px;padding-top:13px}
+ .hstats b{font-size:clamp(.85rem,3.8vw,1.04rem);letter-spacing:-.035em}
+ .hstats span{font-size:.82rem}
+ .hhero>.hpair{margin-top:14px}
+ .hpair>.hb{min-height:46px}
+ .htitle{margin-bottom:3px}
+ .hbuttons .hb{padding:9px}
+ .htitle h2{font-size:1.1rem}
+ .hbox .hline{gap:5px}
+ .hbox .hline strong,.hbox .hline b{font-size:.95rem}
+ .hbuttons{gap:4px}
+ .brand .couple{display:none}
+ .wrap header .whobox{margin:0}
+ .wrap header .brand-name{font-size:1rem}
+ .wrap header .crest-mark{width:26px;height:30px}
+ .wrap header .brand{gap:6px}
+}
+@media(max-width:370px){#houseForm .hpair{grid-template-columns:minmax(0,1fr)}.hhero{padding:12px}.hstats b{font-size:.81rem}#tabs button.tab{font-size:.7rem}}
+body{margin:0}
+.hstats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hhero .hstats b{display:block}
+@media(max-width:760px){
+ .hstats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .hhero .hstats b{font-size:1.06rem}
+ .hstats span{font-size:.875rem}
+ .wrap header .whobox .chip[aria-pressed=true]{font-size:0;gap:0;padding:6px}
+ .wrap header .whobox .chip[aria-pressed=true] .ava{font-size:.875rem}
+ .hline .hb{font-size:.86rem;padding:8px}
+ .hinfo{min-width:40px;min-height:40px;margin:-4px -6px}
+ .wrap header .top-right{gap:4px}
+}
+@media(max-width:370px){
+ .hhero .hstats b{font-size:1rem}
+ .htitle h2{font-size:1rem}
+ .htitle{gap:6px}
+ .hhero h1{margin-top:6px}
+}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1187,23 +1299,16 @@ h1,h2,h3,.brand-name,.cap-label,.col-head h2,.goal h3,.group>h3,.sec-title,.pane
   <section class="help" id="help" aria-labelledby="helpTitle" hidden>
     <div class="help-head"><h2 id="helpTitle">Как пользоваться</h2><button class="icon-btn" id="helpClose" type="button" aria-label="Закрыть подсказку"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <ol>
-      <li><span class="hs-n">1</span><div><b>Скажите или напишите</b>Нажмите зелёный микрофон и говорите: что сделать, сколько потратили, что хотите накопить. Можно всё сразу.</div></li>
-      <li><span class="hs-n">2</span><div><b>Нажмите «Разобрать»</b>Сайт сам разложит: дела — в список, траты и доходы — в бюджет, цели — в цели.</div></li>
-      <li><span class="hs-n">3</span><div><b>Проверьте и сохраните</b>Если что-то не так — поправьте прямо в строке и нажмите «Сохранить».</div></li>
-      <li><span class="hs-n">4</span><div><b>Отмечайте сделанное</b>Нажмите на кружок слева от дела. Внизу разделы: Сегодня, Дела, Цели, Бюджет, Зарплата, Семья.</div></li>
+      <li><span class="hs-n">1</span><div><b>На главной</b>Запишите доход или расход. Нажмите ⓘ рядом с месяцем, чтобы задать начальный остаток и посмотреть расчёт.</div></li>
+      <li><span class="hs-n">2</span><div><b>В планах</b>Добавьте дела и платежи. По кнопке «Отметить» после подтверждения платёж попадёт в расходы.</div></li>
+      <li><span class="hs-n">3</span><div><b>В целях</b>Создайте копилки и подушку. Переводы в них уменьшают свободный остаток.</div></li>
+      <li><span class="hs-n">4</span><div><b>В истории</b>Проверьте или исправьте операции. Зарплата, отчёты и голосовой ввод доступны в разделах меню «Ещё».</div></li>
     </ol>
     <button class="btn primary" id="helpOk" type="button">Понятно</button>
   </section>
 
   <div class="bar">
-    <div class="tabs" role="tablist" id="tabs">
-      <button class="tab" role="tab" data-tab="today" id="tab-today"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Сегодня<span class="n" id="n-today"></span></button>
-      <button class="tab" role="tab" data-tab="all" id="tab-all"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Дела<span class="n" id="n-all"></span></button>
-      <button class="tab" role="tab" data-tab="goals" id="tab-goals"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>Цели<span class="n" id="n-goals"></span></button>
-      <button class="tab" role="tab" data-tab="budget" id="tab-budget"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.3" fill="currentColor"/><path d="M7 6l8-3 1.5 3"/></svg>Бюджет</button>
-      <button class="tab" role="tab" data-tab="salary" id="tab-salary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.7.8-2.7 2 0 1.3 1.1 1.7 2.7 2.1 1.7.4 2.9.9 2.9 2.3 0 1.2-1.2 2.1-2.9 2.1-1.4 0-2.5-.6-3-1.6M12 6.2v1.6M12 16.2v1.6"/></svg>Зарплата</button>
-      <button class="tab" role="tab" data-tab="family" id="tab-family"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M3 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5M14 14.6c.8-.4 1.6-.6 2.5-.6 2.1 0 3.8 1.5 4.5 4.5"/></svg>Семья</button>
-    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
     <div class="chips" id="chips"></div>
   </div>
 
@@ -1241,6 +1346,7 @@ h1,h2,h3,.brand-name,.cap-label,.col-head h2,.goal h3,.group>h3,.sec-title,.pane
   <footer class="made">Сделано с любовью для семьи Савельевых <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 4.4 2.5h1.6c.8-1.4 2.3-2.5 4.4-2.5 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></footer>
 </div>
 <button class="fab" id="fab" type="button" aria-label="Надиктовать"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg></button>
+<dialog id="houseForm" aria-labelledby="hdTitle"></dialog>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1296,7 +1402,7 @@ h1,h2,h3,.brand-name,.cap-label,.col-head h2,.goal h3,.group>h3,.sec-title,.pane
   const S = {
     db: null, user: null, uid: null, sample: null, canWrite: true,
     family: null, people: [], tasks: [], goals: [], loaded: { family: false, tasks: false, goals: false },
-    me: null, tab: ls.get("tab") || "today", filter: ls.get("filter") || "all",
+    me: null, tab: "home", once: [], opening: {}, filter: ls.get("filter") || "all",
     editing: null, confirm: null, preview: null, noDb: false,
     money: [], funds: [], payments: [], debts: [], salary: null, salaryEdit: false, salMonth: null, limits: {}, crest: ls.get("crest") || "f", month: today().slice(0, 7), mType: "out", editLimits: false,
   };
@@ -1416,7 +1522,7 @@ h1,h2,h3,.brand-name,.cap-label,.col-head h2,.goal h3,.group>h3,.sec-title,.pane
   const FUND_LABEL = { goal: "Мечта или покупка", cushion: "Подушка безопасности", invest: "Накопления и вклады" };
   function avgMonthlyOut() {
     const cur = today().slice(0, 7);
-    const per = (ym) => sumAmt(S.money.filter((m) => m.type === "out" && typeof m.date === "string" && m.date.startsWith(ym)));
+    const per = (ym) => sumAmt(S.money.filter((m) => m.type === "out" && !m.transfer && isISO(m.date) && m.date<=today() && m.date.startsWith(ym)));
     const vals = [-1, -2, -3].map((n) => per(shiftMonth(cur, n))).filter((v) => v > 0);
     if (vals.length) return vals.reduce((a, b) => a + b, 0) / vals.length;
     return per(cur);
@@ -1704,7 +1810,7 @@ h1,h2,h3,.brand-name,.cap-label,.col-head h2,.goal h3,.group>h3,.sec-title,.pane
     return S.tasks.filter((x) => !x.done && x.date && x.date <= t && matchesFilter(x.who));
   }
   function renderTabs() {
-    for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-selected", String(b.dataset.tab === S.tab));
+    for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-selected", String(b.dataset.tab === (compact()?S.tab:"more")));
     const t = openToday().length;
     $("#n-today").textContent = t ? t : "";
     const a = S.tasks.filter((x) => !x.done && matchesFilter(x.who)).length;
@@ -1921,9 +2027,9 @@ h1,h2,h3,.brand-name,.cap-label,.col-head h2,.goal h3,.group>h3,.sec-title,.pane
     const p = person(m.who);
     const f = m.fund && S.funds.find((x) => x.id === m.fund);
     const amt = +m.amount || 0;
-    const sum = m.type === "in" ? `<span class="amt in">+${rub(amt)}</span>`
-      : m.type === "save" ? `<span class="amt sav">${amt < 0 ? "← " + rub(-amt) : "→ " + rub(amt)}</span>`
-      : `<span class="amt">−${rub(amt)}</span>`;
+    const sum = m.type === "in" ? `<span class="amt in">+${num(amt)}</span>`
+      : m.type === "save" ? `<span class="amt sav">${amt < 0 ? "← " + num(-amt) : "→ " + num(amt)}</span>`
+      : `<span class="amt">−${num(amt)}</span>`;
     const title = m.type === "save" ? (amt < 0 ? "Взяли из копилки" : "В копилку") + (f ? ` «${f.title}»` : "")
       : (m.note || m.cat || (m.type === "in" ? "Доход" : "Расход"));
     const meta = [`<span class="tag who" style="--pc:${p.color}"><span class="dot"></span>${esc(p.name)}</span>`];
@@ -2483,6 +2589,216 @@ h1,h2,h3,.brand-name,.cap-label,.col-head h2,.goal h3,.group>h3,.sec-title,.pane
     </form>`;
   }
 
+  // Household overview. Only booked money is spendable. Saving withdrawals are negative.
+  const paths = {
+    home:"M3 10 12 3l9 7v10H15v-7H9v7H3Z",
+    plans:"M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M8 15h2m4 0h2",
+    pots:"M22 12a10 10 0 1 1-10-10 10 10 0 0 1 10 10M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 12h.1",
+    ledger:"M4 5h16v14H4zM8 10h8m-8 4h5",
+    more:"M5 12h.1M12 12h.1M19 12h.1",
+    reserve:"M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6",
+    in:"M5 12h14M12 5v14",out:"M5 12h14",close:"M6 6l12 12M6 18 18 6",
+    info:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.4",
+    tick:"M4 12l5 5L20 6",save:"M3 8h18v12H3ZM6 8V5l12-2v5M15 13h6v3h-6Z"
+  };
+  const glyph = k => `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${k==="more"?4:1.9}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
+  const simpleTabs = {home:"Главная", plans:"Планы", pots:"Цели", ledger:"История", more:"Ещё"};
+  const compact = () => Object.hasOwn(simpleTabs,S.tab);
+  const num = n => new Intl.NumberFormat("ru-RU",{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}).format(n)+" ₽";
+  const cents = n => Math.round(n*100)/100;
+  const labelMonth = () => monthName(thisYm());
+  const navBtn = (page,label,style="") => `<button type="button" class="hb ${style}" data-page="${page}">${label}</button>`;
+  const action = (mode,label,id="",style="") => S.canWrite ?
+    `<button type="button" class="hb ${style}" data-entry="${mode}" data-key="${esc(id)}">${label}</button>` : "";
+  const nil = text => `<p class="hnote">${text}</p>`;
+  const block = (title,body,link="",icon="") => `<section class="hbox"><div class="htitle"><h2>${icon?glyph(icon):""}${title}</h2>${link}</div>${body}</section>`;
+  const line = (title,detail,right) => `<div class="hline"><div><strong>${esc(title)}</strong><small>${esc(detail)}</small></div><div>${right}</div></div>`;
+  const bar = (value,target) => target>0 ? `<progress max="${target}" value="${Math.min(target,Math.max(0,value))}"></progress>` : "";
+  const facts = () => S.money.filter(m=>!m.transfer && isISO(m.date) && m.date<=today());
+  const ordered = a => [...a].sort((x,y)=>y.date.localeCompare(x.date)||y.createdAt-x.createdAt);
+  const oncePaid = p => S.money.find(m=>m.payKey==="once:"+p.id);
+  function bills() {
+    return obligations().concat(S.once.map(p=>({...p,key:"once:"+p.id,kind:"once",next:p.date,paid:oncePaid(p)})))
+      .sort((a,b)=>Number(!!a.paid)-Number(!!b.paid)||a.next.localeCompare(b.next));
+  }
+  function overview(){
+    const booked=facts(), rows=ordered(booked.filter(m=>m.date.startsWith(thisYm())));
+    const total=t=>cents(sumAmt(rows.filter(m=>m.type===t)));
+    const inc=total("in"),out=total("out"),saved=total("save");
+    const due=bills().filter(p=>!p.paid && p.next<shiftMonth(thisYm(),1)+"-01");
+    const pending=cents(sumAmt(due)),opening=S.opening[thisYm()]||0;
+    const free=cents(opening+inc-out-saved-pending);
+    const days=diff(shiftMonth(thisYm(),1)+"-01",today());
+    return {rows,inc,out,saved,due,pending,opening,free,days,daily:Math.floor(Math.max(0,free)/days)};
+  }
+  const savedFor = f => cents(sumAmt(facts().filter(m=>m.type==="save"&&m.fund===f.id)));
+  function potRow(f) {
+    const value=savedFor(f),target=fundTarget(f),reserve=fundKind(f)==="cushion";
+    const pct=target>0?Math.min(100,Math.floor(value/target*100)):0;
+    return `<div class="hpot"><div class="hspread"><strong>${esc(reserve?"Подушка безопасности":f.title)}</strong><b>${target>0?pct+"%":num(value)}</b></div>
+      ${bar(value,target)}
+      <small>${target>0?num(value)+" из "+num(target):"Сумма цели появится после первых расходов"}${!reserve&&f.deadline?" · до "+esc(shortDate(f.deadline)):""}</small>
+      ${reserve?nil(avgMonthlyOut()>0?`Хватит на ${(value/avgMonthlyOut()).toFixed(1).replace(".",",")} мес. при расходах ${num(Math.round(avgMonthlyOut()))} в месяц.`:"Пока нет данных о расходах."):""}
+      <div class="hbuttons">${action("put","Пополнить",f.id,"soft")}${value>0?action("take","Снять",f.id):""}${reserve?action("months",`Цель · ${+f.months||6} мес.`,f.id):""}</div></div>`;
+  }
+  function security(){
+    const funds=S.funds.filter(f=>fundKind(f)==="cushion");
+    return block("Резерв",funds.length?funds.map(potRow).join(""):nil("Подушка безопасности на случай непредвиденных трат.")+action("reserve","Создать подушку","","soft"),"","reserve");
+  }
+  function targets(full){
+    const pots=S.funds.filter(f=>fundKind(f)!=="cushion"), goals=S.goals.filter(g=>!g.done);
+    const list=[...pots.map(potRow),...goals.map(g=>{
+      const s=goalStats(g);
+      return line(g.title,s.metric==="steps"?`Шагов выполнено · ${s.done} из ${s.steps.length}`:`${METRIC_LABEL[s.metric]} · ${num(s.value)} из ${num(s.target)}`,navBtn("goals","Открыть"));
+    })];
+    return block("Цели",(list.length?list.slice(0,full?undefined:2).join(""):nil("Начните с того, на что хотите накопить."))+
+      `<div class="hbuttons">${action("pot","Новая копилка","","soft")}${full?navBtn("goals","Цели и шаги"):""}</div>`,full?"":navBtn("pots","Все цели"),"pots");
+  }
+  function planRow(p) {
+    const date=p.paid?p.paid.date:p.next;
+    const when=p.paid?"Оплачено":(date<today()?"Просрочено · ":"")+rel(date);
+    return line(p.title,when+" · "+num(+p.amount),p.paid?glyph("tick"):p.kind!=="once" && p.next.slice(0,7)>thisYm()?"След. месяц":action("pay","Отметить",p.key,"soft"));
+  }
+  function plansCard(full){
+    const list=full?bills().filter(p=>!p.paid||p.paid.date.startsWith(thisYm())):overview().due;
+    const tasks=S.tasks.filter(t=>!t.done).sort(byWhen);
+    const items=list.map(planRow);
+    const todo=tasks.map(t=>line(t.title,(t.date?rel(t.date):"Без даты")+" · "+person(t.who).name,S.canWrite?`<button class="hb soft" data-act="toggle" data-id="${esc(t.id)}">Готово</button>`:""));
+    const intro=full?nil("После оплаты нажмите «Отметить». Платёж попадёт в расходы."):"";
+    return block(full?"Платежи":"Ближайшие планы",intro+
+      (full?items.join("")||nil("Пока нет платежей."):[...items,...todo].slice(0,3).join("")||nil("Пока нет дел и платежей на этот месяц."))+
+      `<div class="hbuttons">${action("plan","Новый платёж","","soft")}${full?navBtn("budget","Кредиты и платежи"):""}</div>`,full?"":navBtn("plans","Все планы"),"plans")+
+      (full?block("Семейные дела",(todo.join("")||nil("Все дела завершены."))+`<div class="hbuttons">${action("task","Добавить дело","","soft")}${navBtn("today","Сегодня")}${navBtn("all","Все дела")}</div>`):"");
+  }
+  function recent(rows){
+    return block("Последние операции",rows.slice(0,4).map(m=>{
+      const fund=S.funds.find(f=>f.id===m.fund);
+      const sign=m.type==="in"||m.type==="save"&&m.amount<0?"+":"−";
+      return line(m.type==="save"?(m.amount<0?"Сняли · ":"Отложили · ")+(fund?.title||"Накопления"):m.note||m.cat||"Операция",rel(m.date)+" · "+person(m.who).name,`<b class="h${m.type}">${sign}${num(Math.abs(m.amount))}</b>`);
+    }).join("")||nil("Запишите доход или расход, и он появится здесь."),navBtn("ledger","История"),"ledger");
+  }
+  function viewHome(){
+    const a=overview();
+    const explain=[["На начало месяца",a.opening],["Получили",a.inc],["Потратили",-a.out],["В накопления за вычетом снятий",-a.saved],["Осталось оплатить",-a.pending]];
+    return `<div class="hpage"><section class="hhero">
+       <div class="hspread"><span>${labelMonth()} · Вся семья</span><button class="hinfo" type="button" data-calc aria-label="Как рассчитана сумма" aria-expanded="${!!S.calc}">${glyph("info")}</button></div>
+       <h1>${a.free<0?"Не хватает на месяц":"Свободно до конца месяца"}</h1>
+       <div class="hamount">${num(Math.abs(a.free))}</div>
+       <div class="hdaily">${a.free<0?"Проверьте предстоящие платежи и остаток на начало месяца":`По ${num(a.daily)} в день · осталось ${a.days} ${plural(a.days,["день","дня","дней"])}`}</div>
+       ${S.calc?`<div class="hcalc">${explain.map(([l,n])=>`<div class="hspread"><span>${l}</span><b>${num(n)}</b></div>`).join("")}<p>Учитываем полученные деньги и непогашенные платежи до конца месяца. Остаток с прошлого месяца укажите вручную без денег в копилках.</p>${action("opening","Указать остаток","","soft")}</div>`:""}
+       <div class="hstats">${[["Доходы",a.inc],["Расходы",a.out],["К оплате",a.pending],[a.saved<0?"Из копилок":"Отложили",Math.abs(a.saved)]].map(([k,v])=>`<div><span>${k}</span><b>${num(v)}</b></div>`).join("")}</div>
+       ${S.canWrite?`<div class="hpair">${action("in",glyph("in")+"Доход")}${action("out",glyph("out")+"Расход")}</div>`:""}
+    </section>
+    <div class="hgrid"><div>${plansCard(false)}${recent(a.rows)}</div><div>${security()}${targets(false)}</div></div></div>`;
+  }
+  function viewLedger(){
+    const ym=S.month;
+    const rows=ordered(S.money.filter(m=>isISO(m.date)&&m.date.startsWith(ym)&&(!S.kind||m.type===S.kind&&!m.transfer)));
+    return block("История",`<div class="hbuttons"><input type="month" class="inp" aria-label="Месяц" data-hmonth value="${ym}"><select class="sel" data-kind aria-label="Тип операций">${[["","Все операции"],["in","Доходы"],["out","Расходы"],["save","Накопления"]].map(([k,l])=>`<option value="${k}" ${S.kind===k?"selected":""}>${l}</option>`).join("")}</select></div>
+       <ul class="hlist">${rows.map((m,i)=>(rows[i-1]?.date!==m.date?`<li class="hday">${esc(rel(m.date))}</li>`:"")+moneyRow(m)).join("")||"<li>Нет записей за выбранный период.</li>"}</ul>`,navBtn("budget","Отчёты"));
+  }
+  function viewMore(){
+    return block("Ещё",`<div class="hmenu">${Object.entries({budget:"Подробный бюджет и лимиты",salary:"Зарплата",today:"Сегодня",all:"Все дела",goals:"Цели и шаги",family:"Семья и настройки"}).map(([k,l])=>navBtn(k,l,"soft")).join("")}</div>`);
+  }
+  const dialog=$("#houseForm");
+  const types={in:"Доход",out:"Расход",task:"Новое дело",plan:"Новый платёж",pay:"Отметить оплату",pot:"Новая копилка",put:"Пополнить",take:"Снять",reserve:"Подушка безопасности",months:"Размер подушки",opening:"Остаток на начало месяца",remove:"Удалить план"};
+  function openEntry(mode,id){
+    if(!S.canWrite||!types[mode])return;
+    const f=S.funds.find(x=>x.id===id), p=bills().find(x=>x.key===id);
+    const money=mode==="in"||mode==="out", isPlan=mode==="plan", isPot=mode==="pot";
+    const title=(ph)=>`<label>Название<input class="inp" name="title" required maxlength="100" placeholder="${ph}" autocomplete="off"></label>`;
+    const amount=label=>`<label>${label}, ₽<input class="inp" inputmode="decimal" name="amount" maxlength="16" required placeholder="0" autocomplete="off" value="${mode==="opening"?overview().opening:""}"></label>`;
+    const who=`<label>Кто<select class="sel" name="who">${whoOptions(S.me||"both")}</select></label>`;
+    const date=`<label>Дата<input type="date" class="inp" name="date" required value="${today()}" ${money?'max="'+today()+'"':""}></label>`;
+    const cat=`<label>Категория<select class="sel" name="cat">${catOptions(mode==="in"?"in":"out",isPlan?"Дом и ЖКХ":"")}</select></label>`;
+    const months=`<label>На сколько месяцев<select name="months" class="sel">${[3,6,9,12].map(n=>`<option ${n===(+f?.months||6)?"selected":""}>${n}</option>`).join("")}</select></label>${nil("Цель рассчитывается по средним расходам за последние три завершённых месяца с записями. Если их нет, берём текущий месяц.")}`;
+    let body="",submit="Сохранить";
+    if(money)body=amount("Сумма")+cat+`<div class="hpair">${date}${who}</div><label>Комментарий<input class="inp" name="note" maxlength="160" placeholder="Необязательно"></label>`;
+    if(mode==="opening")body=nil(labelMonth()+". Укажите свободные деньги без копилок и резервов. Если остатка нет, оставьте 0.")+amount("Остаток");
+    if(mode==="task")body=title("Например, купить подарки")+date+who;
+    if(isPlan)body=title("Например, интернет")+amount("Сумма")+date+cat+`<label><select class="sel" name="repeat" aria-label="Повторять"><option value="once">Один раз</option><option value="monthly">Ежемесячно</option></select></label><small>Для ежемесячного платежа выберите ближайшую дату оплаты.</small>`;
+    if(isPot)body=title("Например, отпуск")+amount("Хочем накопить")+'<label>К какой дате · по желанию<input name="date" class="inp" type="date" min="'+today()+'"></label>';
+    if(mode==="reserve"||mode==="months")body=months;
+    if(mode==="put"||mode==="take"){
+      if(!f)return;
+      body=nil(esc(f.title)+" · "+num(savedFor(f)))+amount("Сумма")+nil(mode==="take"?"Деньги вернутся в свободный остаток. Покупку запишите отдельным расходом.":"Свободный остаток уменьшится на эту сумму.");
+    }
+    if(mode==="pay"||mode==="remove"){
+      if(!p||p.paid)return;
+      body=nil(esc(p.title)+" · "+num(+p.amount))+nil(mode==="pay"?"Запишем расход за сегодня. Если уже внесли его вручную, сначала уберите дубликат из истории.":"Уберём разовый платёж из планов.");
+      submit=mode==="pay"?"Записать оплату":"Удалить";
+    }
+    dialog.innerHTML=`<form><div class="hspread"><h2 id="hdTitle">${types[mode]}</h2><button class="hb" type="button" data-dismiss aria-label="Закрыть">${glyph("close")}</button></div>${body}<div role="alert" class="herror"></div><button type="submit" class="hb primary">${submit}</button>${mode==="pay"&&p.kind==="once"?action("remove","Удалить из планов",id):""}</form>`;
+    dialog.dataset.mode=mode;dialog.dataset.id=id;dialog.dataset.ym=thisYm();
+    if(!dialog.open)dialog.showModal();
+    dialog.querySelector("input,select,button[type=submit]")?.focus();
+  }
+  dialog.addEventListener("input",()=>{$(".herror",dialog).textContent=""});
+  dialog.addEventListener("cancel",e=>{if(dialog.dataset.busy)e.preventDefault()});
+  dialog.addEventListener("click",e=>{
+    if(dialog.dataset.busy)return;
+    if(e.target.closest("[data-dismiss]"))dialog.close();
+    if(e.target.closest("[data-entry=remove]"))openEntry("remove",dialog.dataset.id);
+  });
+  dialog.addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(dialog.dataset.busy||!S.canWrite||!S.db)return;
+    const {mode,id,ym}=dialog.dataset;
+    const form=e.target, d=Object.fromEntries(new FormData(form)),error=msg=>$(".herror",form).textContent=msg;
+    const amount=cents(Number((d.amount||"0").replace(/\s/g,"").replace(",",".")));
+    if(ym!==thisYm())return error("Начался новый месяц. Откройте форму заново.");
+    if(d.amount!=null&&(!/^\d+([.,]\d{1,2})?$/.test(d.amount.replace(/\s/g,""))||!(amount>0||mode==="opening"&&amount===0)||amount>1e12))return error("Укажите сумму в рублях, до двух знаков после запятой.");
+    const title=d.title?.trim();
+    if(d.title!=null&&!title)return error("Введите название.");
+    const fund=S.funds.find(f=>f.id===id);
+    const p=bills().find(x=>x.key===id);
+    if(["pay","remove"].includes(mode)&&(!p||p.paid))return error("Платёж уже проведён или удалён.");
+    if(["take","put","months"].includes(mode)&&!fund)return error("Копилка недоступна.");
+    if(mode==="take"&&amount>savedFor(fund))return error("В копилке только "+num(savedFor(fund)));
+    if(d.repeat==="monthly"){
+      const day=+d.date.slice(-2),due=monthDate(ym,day);
+      if(d.date!==(due>=today()?due:monthDate(shiftMonth(ym,1),day)))return error("Выберите ближайшую дату платежа в этом или следующем месяце.");
+    }
+    dialog.dataset.busy="1";e.target.querySelector("button[type=submit]").disabled=true;
+    try{
+      if(mode==="in"||mode==="out")await addMoney({type:mode,amount,cat:d.cat,who:d.who,date:d.date,note:d.note.trim()});
+      if(mode==="opening")await write(db=>db.doc("budget/open_"+ym).set({amount}));
+      if(mode==="task")await addTask({title,date:d.date,who:d.who});
+      if(mode==="plan"){
+        const rec={title,amount,cat:d.cat,who:"both"};
+        if(d.repeat==="monthly")await addPayment({...rec,day:+d.date.slice(-2)});
+        else await write(db=>db.collection("budget").add({...rec,kind:"once",date:d.date}));
+      }
+      if(mode==="remove"&&p.kind==="once")await write(db=>db.doc("budget/"+p.id).delete());
+      if(mode==="pay"){
+        if(p.kind==="once")await addMoney({...p,type:"out",date:today(),note:p.title,payKey:p.key});
+        else await payObligation(p);
+      }
+      if(mode==="pot")await addFund({title,target:amount,deadline:d.date,kind:"goal",who:"both"});
+      if(mode==="reserve"&&S.funds.some(f=>fundKind(f)==="cushion"))return error("Подушка уже создана.");
+      if(mode==="reserve")await addFund({title:"Подушка безопасности",kind:"cushion",months:+d.months,who:"both"});
+      if(mode==="months")await patchFund(id,{months:+d.months});
+      if(mode==="put"||mode==="take")await addMoney({type:"save",amount:mode==="put"?amount:-amount,who:S.me||"both",fund:id,date:today()});
+      dialog.close();toast(mode==="pay"?"Оплата записана":mode==="remove"?"Платёж удалён":"Сохранено");
+    }catch(err){error("Проверьте связь и историю операций перед повтором.");}
+    finally{delete dialog.dataset.busy;e.target.querySelector("button[type=submit]").disabled=false;}
+  });
+  $("#view").addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.entry)openEntry(b.dataset.entry,b.dataset.key);
+    if(b.hasAttribute("data-calc")){S.calc=!S.calc;renderView();}
+    if(b.dataset.page){
+      S.tab=b.dataset.page;S.month=thisYm();S.kind="";S.editing=null;S.confirm=null;
+      if(!compact())S.filter="all";renderAll();window.scrollTo({top:0,behavior:"instant"});
+    }
+  });
+  $("#view").addEventListener("change",e=>{
+    const el=e.target;
+    if(el.hasAttribute("data-hmonth")&&/^\d{4}-\d{2}$/.test(el.value)){S.month=el.value;renderView()}
+    if(el.hasAttribute("data-kind")){S.kind=el.value;renderView()}
+  });
+  $("#tabs").innerHTML=Object.entries(simpleTabs).map(([k,v])=>`<button class="tab" type="button" role="tab" data-tab="${k}">${glyph(k)}${v}</button>`).join("")+'<span hidden id="n-today"></span><span hidden id="n-all"></span><span hidden id="n-goals"></span>';
+
   function renderView() {
     const v = $("#view");
     // keep what people are typing across live re-renders
@@ -2494,10 +2810,10 @@ h1,h2,h3,.brand-name,.cap-label,.col-head h2,.goal h3,.group>h3,.sec-title,.pane
 
     let html;
     if (S.noDb) html = `<div class="state"><strong>Общий список недоступен</strong>Войдите в claude.ai под своим аккаунтом и откройте ссылку ещё раз.</div>`;
-    else if (!S.loaded.family || !S.loaded.tasks) html = `<div class="state"><strong>Загружаю общий список…</strong>Дела появятся здесь через пару секунд.</div>`;
+    else if (!S.loaded.family || !S.loaded.tasks || (compact() && !["budget","money","funds","payments","debts","goals"].every(k=>S.loaded[k]))) html = `<div class="state"><strong>Загружаю общий список…</strong>Дела появятся здесь через пару секунд.</div>`;
     else if (!S.people.length) html = S.canWrite ? emptyFamily() : `<div class="state"><strong>Список ещё не настроен</strong>Попросите владельца открыть страницу.</div>`;
     else html = (S.canWrite ? "" : `<div class="ro-banner">Вы смотрите список без права изменений. Попросите владельца пригласить вас с правом редактирования.</div>`) +
-      ({ today: viewToday, all: viewAll, goals: viewGoals, budget: viewBudget, salary: viewSalary, family: viewFamily }[S.tab] || viewToday)();
+      ({ home:viewHome, plans:()=>plansCard(true), pots:()=>targets(true)+security(), ledger:viewLedger, more:viewMore, today: viewToday, all: viewAll, goals: viewGoals, budget: viewBudget, salary: viewSalary, family: viewFamily }[S.tab] || viewToday)();
     v.innerHTML = html;
 
     for (const id in keep) {
@@ -2515,7 +2831,7 @@ h1,h2,h3,.brand-name,.cap-label,.col-head h2,.goal h3,.group>h3,.sec-title,.pane
     salary: { title: "Зарплата", sub: "Скажите, что пришло: аванс, зарплата или премия.", ph: "Пришёл аванс 40 тысяч. Премия 15 тысяч.", btn: "Разобрать", kinds: ["income"] },
     money: { title: "Доходы и траты", sub: "Скажите, сколько потратили, получили или отложили.", ph: "Потратил 3 500 на продукты. Светлане пришла зарплата 80 тысяч. Отложили 10 тысяч на отпуск.", btn: "Разобрать", kinds: ["expense", "income", "save"] },
   };
-  const modeOf = (tab) => (tab === "goals" ? "goals" : tab === "budget" ? "money" : tab === "salary" ? "salary" : tab === "family" ? null : "tasks");
+  const modeOf = (tab) => compact() ? null : (tab === "goals" ? "goals" : tab === "budget" ? "money" : tab === "salary" ? "salary" : tab === "family" ? null : "tasks");
   function renderCapture() {
     const mode = modeOf(S.tab);
     const box = $("#capture");
@@ -2548,7 +2864,7 @@ h1,h2,h3,.brand-name,.cap-label,.col-head h2,.goal h3,.group>h3,.sec-title,.pane
     $("#fab").hidden = $("#capture").hidden;
   }
 
-  function renderAll() { renderHeader(); renderChips(); renderTabs(); renderView(); renderCaptureSelects(); renderCrest(); }
+  function renderAll() { document.body.classList.toggle("simple",compact()); renderHeader(); renderChips(); renderTabs(); renderView(); renderCaptureSelects(); renderCrest(); }
 
   // ---- dictation parsing ----
   function splitPlain(text) {
@@ -2780,7 +3096,7 @@ ${funds}
 
   $("#tabs").addEventListener("click", (e) => {
     const b = e.target.closest("[data-tab]"); if (!b) return;
-    S.tab = b.dataset.tab; ls.set("tab", S.tab); S.editing = null; S.confirm = null; S.salaryEdit = false; renderAll();
+    window.scrollTo({top:0,behavior:"instant"}); S.kind=""; S.month=thisYm(); S.tab = b.dataset.tab; ls.set("tab", S.tab); S.editing = null; S.confirm = null; S.salaryEdit = false; renderAll();
   });
   $("#chips").addEventListener("click", (e) => {
     const b = e.target.closest("[data-filter]"); if (!b) return;
@@ -2835,7 +3151,7 @@ ${funds}
       else if (act === "cush-months") { await patchFund(id, { months: +b.dataset.v }); }
       else if (act === "pay" || act === "unpay") {
         const o = obligations().find((x) => x.key === b.dataset.key);
-        if (o) { if (act === "pay") { burstFrom(b, false); await payObligation(o); toast(`Оплачено: ${o.title}`); } else { await unpayObligation(o); toast("Оплата отменена"); } }
+        if (o) { if (act === "pay" && o.paid) return; if (act === "pay") { burstFrom(b, false); await payObligation(o); toast(`Оплачено: ${o.title}`); } else { await unpayObligation(o); toast("Оплата отменена"); } }
       }
       else if (act === "pdel") { S.confirm = "pay:" + id; renderView(); }
       else if (act === "pdel-yes") { S.confirm = null; await delPayment(id); toast("Платёж удалён"); }
@@ -2882,7 +3198,10 @@ ${funds}
       else if (act === "limits-off") { S.editLimits = false; renderView(); }
       else if (act === "medit") { S.editing = "m:" + id; S.confirm = null; renderView(); const el = document.getElementById("me-amt-" + id); if (el) el.focus(); }
       else if (act === "mdel") { S.confirm = "m:" + id; renderView(); }
-      else if (act === "mdel-yes") { S.confirm = null; await delMoney(id); toast("Запись удалена"); }
+      else if (act === "mdel-yes") {
+        const row=S.money.find(m=>m.id===id), f=S.funds.find(f=>f.id===row?.fund);
+        if(f&&row.type==="save"&&row.amount>0&&row.date<=today()&&savedFor(f)<row.amount){toast("Сначала исправьте снятия из копилки");return;}
+        S.confirm = null; await delMoney(id); toast("Запись удалена"); }
       else if (act === "fdel") { S.confirm = "f:" + id; renderView(); }
       else if (act === "fdel-yes") { S.confirm = null; await delFund(id); toast("Копилка удалена"); }
       else if (act === "msave") {
@@ -2893,6 +3212,10 @@ ${funds}
           date: document.getElementById("me-date-" + id).value || m.date };
         if (m.type === "save") p.fund = document.getElementById("me-fund-" + id).value || null;
         else p.cat = document.getElementById("me-cat-" + id).value;
+        if(m.type==="save" && S.funds.some(f=>{
+          const after=cents(savedFor(f)-(m.fund===f.id && m.date<=today()?+m.amount:0)+(p.fund===f.id && p.date<=today()?amount:0));
+          return after<0 && after<savedFor(f);
+        })){toast("В копилке недостаточно денег");return;}
         S.editing = null; renderView(); await patchMoney(id, p);
       }
       else if (act === "addperson") {
@@ -2966,6 +3289,7 @@ ${funds}
         inp.value = "";
         const fund = S.funds.find((x) => x.id === f.dataset.fund);
         const before = S.money.filter((m) => m.type === "save" && m.fund === f.dataset.fund).reduce((s, m) => s + (+m.amount || 0), 0);
+        if (out && amount>before) { toast("В копилке недостаточно денег"); return; }
         if (!out) {
           if (fund && fundTarget(fund) && before < fundTarget(fund) && before + amount >= fundTarget(fund)) setTimeout(() => { celebrate(); toast(`Копилка «${fund.title}» собрана!`); }, 200);
           else burstFrom(e.submitter, false);
@@ -3076,7 +3400,7 @@ ${funds}
   // ---- help card: shown until someone taps «Понятно», reopened with «?» ----
   const help = $("#help");
   const helpSeen = () => ls.get("helpSeen") === "1";
-  help.hidden = helpSeen();
+  help.hidden = true;
   const closeHelp = () => { help.hidden = true; ls.set("helpSeen", "1"); };
   $("#helpClose").addEventListener("click", closeHelp);
   $("#helpOk").addEventListener("click", closeHelp);
@@ -3113,21 +3437,30 @@ ${funds}
       S.loaded.goals = true; renderAll();
     }, fail);
     db.collection("money").onSnapshot((snap) => {
-      S.money = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => ["in", "out", "save"].includes(m.type));
+      S.loaded.money=true; S.money = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => ["in", "out", "save"].includes(m.type));
       renderAll();
     }, fail);
     db.collection("funds").onSnapshot((snap) => {
-      S.funds = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((f) => typeof f.title === "string");
+      S.loaded.funds=true; S.funds = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((f) => typeof f.title === "string");
       renderAll();
     }, fail);
     db.collection("payments").onSnapshot((snap) => {
-      S.payments = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => typeof x.title === "string");
+      S.loaded.payments=true; S.payments = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => typeof x.title === "string");
       renderAll();
     }, fail);
     db.collection("debts").onSnapshot((snap) => {
-      S.debts = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => typeof x.title === "string");
+      S.loaded.debts=true; S.debts = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => typeof x.title === "string");
       renderAll();
     }, fail);
+    db.collection("budget").onSnapshot(snap=>{
+      S.once=[]; S.opening={};
+      for(const doc of snap.docs){
+        const d=doc.data();
+        if(doc.id.startsWith("open_"))S.opening[doc.id.slice(5)]=+d.amount||0;
+        if(d.kind==="once" && isISO(d.date))S.once.push({...d,id:doc.id});
+      }
+      S.loaded.budget=true;renderAll();
+    },fail);
     db.doc("budget/salary").onSnapshot((snap) => {
       S.salary = snap.exists ? snap.data() : null;
       renderAll();
