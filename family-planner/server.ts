@@ -1,3 +1,4 @@
+import { familyReport } from "./reports.js";
 // Family planner server: serves the page, keeps the family's data in SQLite,
 // gates everything behind one family code, and parses dictation with Claude.
 import Anthropic from "@anthropic-ai/sdk";
@@ -241,7 +242,7 @@ function summaryText(date: string) {
   const inc = sum("in"), out = sum("out"), sav = sum("save");
   if (!inc && !out && !sav) return null;
   const rate = inc > 0 ? ` (${Math.round((sav / inc) * 100)}% доходов)` : "";
-  return { title: `Итоги: ${MONTHS[Number(ym.slice(5, 7)) - 1]}`, body: `Заработали ${rubS(inc)}, потратили ${rubS(out)}, отложили ${rubS(sav)}${rate}. Подробности в разделе «Бюджет».` };
+  return { title: `Итоги: ${MONTHS[Number(ym.slice(5, 7)) - 1]}`, body: `Заработали ${rubS(inc)}, потратили ${rubS(out)}, отложили ${rubS(sav)}${rate}. Подробности в разделе «Статистика».` };
 }
 
 function morningText(person: string | null, date: string) {
@@ -279,11 +280,44 @@ function eveningText(person: string | null, date: string) {
   return lines.length ? lines.join("\n") : null;
 }
 
+// One private household snapshot per Sunday. Only a neutral link goes to the lock screen.
+const moscowClock = new Intl.DateTimeFormat("sv-SE", {timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+const sentLookup = db.query("SELECT 1 FROM notif_sent WHERE key=?");
+async function sundayReport(now = new Date()) {
+  const clock=Object.fromEntries(moscowClock.formatToParts(now).map(p=>[p.type,p.value]));
+  const day=clock.year+"-"+clock.month+"-"+clock.day;
+  if (+clock.hour<19 || new Date(day+"T12:00Z").getUTCDay()!==0) return;
+  const key="weekly_"+day;
+  if(!getDoc.get("budget",key)){
+    const budget=listOf("budget");
+    const once=budget.filter(p=>p.kind==="once");
+    const opening=Object.fromEntries(budget.filter(p=>p.id.startsWith("open_")).map(p=>[p.id.slice(5),p.amount]));
+    const report=familyReport({money:listOf("money"),funds:listOf("funds"),payments:listOf("payments"),debts:listOf("debts"),once,opening},addDaysIso(day,-6),day,true);
+    applyWrite({op:"set",coll:"budget",id:key,data:{report,at:now.getTime()}});
+  }
+  for(const s of subsAll.all()){
+    const sentKey=key+":"+createHmac("sha256",secret!).update(s.endpoint).digest("hex");
+    if(sentLookup.get(sentKey))continue;
+    try{
+      await webpush.sendNotification(JSON.parse(s.sub),JSON.stringify({
+        title:"Семейный отчёт за неделю",body:"Итоги недели, накопления и предстоящие платежи. Откройте отчёт в семейной CRM.",
+        tag:key,url:"/#week="+day
+      }),{TTL:86400,timeout:12000});
+      sentInsert.run(sentKey,Date.now());
+    }catch(e:any){
+      if(e?.statusCode===404||e?.statusCode===410)subDelete.run(s.endpoint);
+      else console.error("Weekly push failed",e?.statusCode||"network");
+    }
+  }
+}
+
 let ticking = false;
 async function tick() {
-  if (ticking || !subsAll.all().length) return;
+  if (ticking) return;
   ticking = true;
   try {
+    await sundayReport();
+    if (!subsAll.all().length) return;
     const { date, minutes } = localNow();
     for (const t of listOf("tasks")) {
       if (t.done || t.date !== date || typeof t.time !== "string" || !/^\d\d:\d\d$/.test(t.time)) continue;
@@ -332,7 +366,8 @@ async function buildPage() {
   return `${HEAD}<script src="/standalone.js"></script></head><body>${app}</body></html>`;
 }
 const PAGE = await buildPage();
-const STANDALONE_JS = await Bun.file(new URL("./standalone.js", import.meta.url)).text();
+const reportSource = await Bun.file(new URL("./reports.js", import.meta.url)).text();
+const STANDALONE_JS = reportSource.replace("export function familyReport","function familyReport") + "\n;" + await Bun.file(new URL("./standalone.js", import.meta.url)).text();
 const SW_JS = await Bun.file(new URL("./sw.js", import.meta.url)).text();
 const CREST_SVG: Record<string, string> = {};
 for (const k of ["e", "f", "g", "h"]) CREST_SVG[k] = await Bun.file(new URL(`./crests/${k}.svg`, import.meta.url)).text();
@@ -454,9 +489,37 @@ const server = Bun.serve({
       try { w = await readJson(req); } catch { return json({ error: "invalid_argument" }, 400); }
       const okShape = w && ["set", "update", "delete"].includes(w.op) && COLLECTIONS.has(w.coll) && ID_RE.test(String(w.id || ""))
         && (w.op === "delete" || (w.data && typeof w.data === "object" && !Array.isArray(w.data)));
-      if (!okShape) return json({ error: "invalid_argument" }, 400);
+      if (!okShape || (w.coll === "budget" && String(w.id).startsWith("weekly_"))) return json({ error: "invalid_argument" }, 400);
       if (!applyWrite(w)) return json({ error: "invalid_argument", message: "document does not exist" }, 400);
       return json({ rev });
+    }
+
+    if (path === "/api/voice-money" && req.method === "POST") {
+      let rows:any[];
+      try{rows=(await readJson(req)).rows;}catch{return json({error:"bad_request"},400);}
+      if(!Array.isArray(rows)||!rows.length||rows.length>60||rows.some(r=>!r||typeof r.id!=="string"||!/^v_[a-f0-9]{32}$/.test(r.id)||
+        !["in","out","save"].includes(r.type)||!Number.isFinite(r.amount)||!r.amount||Math.abs(r.amount)>1e12||
+        (r.type!=="save"&&r.amount<0)||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||typeof r.who!=="string"||
+        typeof r.note!=="string"||r.note.length>500||typeof r.cat!=="string"&&r.cat!==null||
+        r.type==="save"&&(!r.fund||!getDoc.get("funds",r.fund))))return json({error:"invalid_argument"},400);
+      const tx=db.transaction(()=>{
+        const net=new Map<string,number>();
+        for(const m of listOf("money"))if(m.type==="save"&&m.fund)net.set(m.fund,(net.get(m.fund)||0)+Math.round(100*m.amount));
+        for(const row of rows){
+          const {id,type,amount,who,cat,note,date,fund,by,transfer}=row;
+          if(getDoc.get("money",id))continue;
+          if(type==="save"){
+            const balance=(net.get(fund)||0)+Math.round(amount*100);
+            if(balance<0)throw new Error("insufficient");
+            net.set(fund,balance);
+          }
+          const createdAt=Date.now();
+          upsertDoc.run("money",id,JSON.stringify({type,amount,who,cat,note,date,fund,by,transfer,createdAt}),createdAt);
+        }
+        setMeta.run("rev",String(rev+1));
+      });
+      try{tx();rev+=1;}catch{return json({error:"write_conflict"},409);}
+      return json({rev});
     }
 
     if (path === "/api/transcribe" && req.method === "POST") {
@@ -523,7 +586,7 @@ const server = Bun.serve({
       if (!sub || typeof sub.endpoint !== "string" || !sub.endpoint.startsWith("https://") || sub.endpoint.length > 1000 || !sub.keys) return json({ error: "invalid_argument" }, 400);
       const person = typeof b.person === "string" && ID_RE.test(b.person) ? b.person : null;
       subUpsert.run(sub.endpoint, person, JSON.stringify({ endpoint: sub.endpoint, keys: sub.keys }), Date.now());
-      if (b.test) await pushTo(null, { title: "Напоминания включены", body: "Утром — план на день, вечером — сводка, перед делами со временем — напоминание.", tag: "test" }, sub.endpoint);
+      if (b.test) await pushTo(null, { title: "Напоминания включены", body: "Напоминания активны. Семейный отчёт приходит по воскресеньям в 19:00 мск.", tag: "test" }, sub.endpoint);
       return json({ ok: true });
     }
 
