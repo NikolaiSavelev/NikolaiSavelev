@@ -17,6 +17,8 @@ self.addEventListener("push", (e) => {
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    const url=e.notification.data?.url || "/";
+    if (/^\/#week=\d{4}-\d{2}-\d{2}$/.test(url)) return self.clients.openWindow(url);
     for (const c of list) if ("focus" in c) return c.focus();
     return self.clients.openWindow((e.notification.data && e.notification.data.url) || "/");
   }));
