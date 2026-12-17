@@ -1178,6 +1178,31 @@ body{margin:0}
  .htitle{gap:6px}
  .hhero h1{margin-top:6px}
 }
+.rbox,.rvalues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rbox{padding:5px;background:var(--surface);border-radius:18px;border:1px solid var(--line)}
+.rbox .hb{min-height:46px;font-size:1rem}
+.rvalues{grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0}
+.rvalues>div{background:var(--bg);padding:15px;border-radius:15px}
+.rvalues b{font-size:1.32rem;letter-spacing:-.03em;line-height:1.6}
+.hbox select[data-week],.hbox select[data-rmonth]{width:100%;font-size:1rem;min-height:46px}
+.hhero .voiceStart{display:flex;margin:14px auto -4px;color:#fff;background:#ffffff15;width:100%;font-size:1rem;gap:9px}
+.hhero .voiceStart:hover{background:#ffffff26}
+body.simple.voice-mode #capture:not([hidden]){display:block!important}
+.voice-mode #capture .steps,.voice-mode #altAdd,.voice-mode #capHow{display:none!important}
+.voice-mode #capture textarea{margin:14px 0;min-height:90px;font-size:1rem}
+.voice-mode #capture .pv-fields>*:not(.sr){min-width:0;flex:1 1 126px;max-width:100%}
+.voice-mode .pv-item{grid-template-columns:minmax(0,1fr) 38px}
+.voice-mode .pv-item>.kind-sel{grid-row:1;grid-column:1}
+.voice-mode .pv-item>.icon-btn{grid-row:1;grid-column:2}
+.voice-mode .pv-item>div{grid-column:1/-1}
+.voice-mode .cap-head{margin-bottom:8px}
+.voice-mode #preview .row{margin-top:12px}
+@media(max-width:760px){
+ .rvalues{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .rvalues>div{padding:10px}.rvalues b{font-size:1.06rem}
+ .rbox .hb{padding:8px 3px;font-size:.94rem}
+ .hhero .voiceStart{margin-top:10px}
+}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1302,7 +1327,7 @@ body{margin:0}
       <li><span class="hs-n">1</span><div><b>На главной</b>Запишите доход или расход. Нажмите ⓘ рядом с месяцем, чтобы задать начальный остаток и посмотреть расчёт.</div></li>
       <li><span class="hs-n">2</span><div><b>В планах</b>Добавьте дела и платежи. По кнопке «Отметить» после подтверждения платёж попадёт в расходы.</div></li>
       <li><span class="hs-n">3</span><div><b>В целях</b>Создайте копилки и подушку. Переводы в них уменьшают свободный остаток.</div></li>
-      <li><span class="hs-n">4</span><div><b>В истории</b>Проверьте или исправьте операции. Зарплата, отчёты и голосовой ввод доступны в разделах меню «Ещё».</div></li>
+      <li><span class="hs-n">4</span><div><b>В истории</b>Проверьте или исправьте операции. На главной есть голосовой ввод и отчёты. Зарплата и настройки семьи находятся в меню «Ещё».</div></li>
     </ol>
     <button class="btn primary" id="helpOk" type="button">Понятно</button>
   </section>
@@ -1384,8 +1409,8 @@ body{margin:0}
     return Math.round(n * 100) / 100;
   };
   const CATS = {
-    out: ["Продукты", "Кафе и доставка", "Дом и ЖКХ", "Транспорт", "Дети", "Здоровье", "Одежда", "Связь и подписки", "Развлечения", "Подарки", "Кредиты", "Другое"],
-    in: ["Зарплата", "Премия", "Подработка", "Возвраты и кэшбэк", "Подарки", "Другое"],
+    out: ["Продукты", "Помощники", "Кафе и доставка", "Дом и ЖКХ", "Транспорт", "Дети", "Здоровье", "Одежда", "Связь и подписки", "Развлечения", "Подарки", "Кредиты", "Другое"],
+    in: ["Зарплата", "Оплата за объект", "Премия", "Подработка", "Возвраты и кэшбэк", "Подарки", "Другое"],
   };
   const monthName = (ym) => { const [y, m] = ym.split("-").map(Number); const s = new Date(y, m - 1, 1).toLocaleDateString("ru-RU", { month: "long", year: "numeric" }).replace(/\s*г\.?$/, ""); return s.charAt(0).toUpperCase() + s.slice(1); };
   const shortMonth = (ym) => { const [y, m] = ym.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("ru-RU", { month: "short" }).replace(".", ""); };
@@ -1402,7 +1427,7 @@ body{margin:0}
   const S = {
     db: null, user: null, uid: null, sample: null, canWrite: true,
     family: null, people: [], tasks: [], goals: [], loaded: { family: false, tasks: false, goals: false },
-    me: null, tab: "home", once: [], opening: {}, filter: ls.get("filter") || "all",
+    me: null, tab: "home", weeks:{}, once: [], opening: {}, filter: ls.get("filter") || "all",
     editing: null, confirm: null, preview: null, noDb: false,
     money: [], funds: [], payments: [], debts: [], salary: null, salaryEdit: false, salMonth: null, limits: {}, crest: ls.get("crest") || "f", month: today().slice(0, 7), mType: "out", editLimits: false,
   };
@@ -1810,7 +1835,7 @@ body{margin:0}
     return S.tasks.filter((x) => !x.done && x.date && x.date <= t && matchesFilter(x.who));
   }
   function renderTabs() {
-    for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-selected", String(b.dataset.tab === (compact()?S.tab:"more")));
+    for (const b of document.querySelectorAll(".tab")) b.setAttribute("aria-selected", String(b.dataset.tab === (compact()?(Object.hasOwn(simpleTabs,S.tab)?S.tab:"home"):"more")));
     const t = openToday().length;
     $("#n-today").textContent = t ? t : "";
     const a = S.tasks.filter((x) => !x.done && matchesFilter(x.who)).length;
@@ -2591,6 +2616,7 @@ body{margin:0}
 
   // Household overview. Only booked money is spendable. Saving withdrawals are negative.
   const paths = {
+    mic:"M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4M9 22h6",
     home:"M3 10 12 3l9 7v10H15v-7H9v7H3Z",
     plans:"M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M3 10h18M8 3v4m8-4v4M8 15h2m4 0h2",
     pots:"M22 12a10 10 0 1 1-10-10 10 10 0 0 1 10 10M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 12h.1",
@@ -2603,7 +2629,7 @@ body{margin:0}
   };
   const glyph = k => `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${k==="more"?4:1.9}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
   const simpleTabs = {home:"Главная", plans:"Планы", pots:"Цели", ledger:"История", more:"Ещё"};
-  const compact = () => Object.hasOwn(simpleTabs,S.tab);
+  const compact = () => Object.hasOwn(simpleTabs,S.tab)||["voice","weekly","statistics"].includes(S.tab);
   const num = n => new Intl.NumberFormat("ru-RU",{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}).format(n)+" ₽";
   const cents = n => Math.round(n*100)/100;
   const labelMonth = () => monthName(thisYm());
@@ -2677,6 +2703,70 @@ body{margin:0}
       return line(m.type==="save"?(m.amount<0?"Сняли · ":"Отложили · ")+(fund?.title||"Накопления"):m.note||m.cat||"Операция",rel(m.date)+" · "+person(m.who).name,`<b class="h${m.type}">${sign}${num(Math.abs(m.amount))}</b>`);
     }).join("")||nil("Запишите доход или расход, и он появится здесь."),navBtn("ledger","История"),"ledger");
   }
+  const sunday = d => addDays(d,(7-new Date(d+"T12:00").getDay())%7);
+  const reportData=()=>({money:S.money,payments:S.payments,debts:S.debts,once:S.once,opening:S.opening,funds:S.funds});
+  const showPeriod=(start,end)=>shortDate(start)+" — "+shortDate(end)+" "+end.slice(0,4);
+  const hDate=d=>isISO(d)?fmt(d,{day:"numeric",month:"long"}):"";
+  const statMoney=(value)=>num(cents(value));
+  function summaries(r){
+    return '<div class="rvalues">'+[["Доходы",r.inc,"hin"],["Расходы",r.out,"hout"],[r.save<0?"Из накоплений":"Отложили",Math.abs(r.save),""],["Изменение остатка",r.delta,""]].map(([k,n,c])=>`<div><small>${k}</small><b class="${c}">${statMoney(n)}</b></div>`).join("")+'</div>';
+  }
+  function categoryBars(list,total){
+    return list.map(([k,n])=>`<div class="hpot"><div class="hspread"><strong>${esc(k)}</strong><b>${statMoney(n)}</b></div>${bar(n,total)}<small>${total?Math.round(n*100/total):0}%</small></div>`).join("")||nil("За этот период записей нет.");
+  }
+  const periodPots=r=>r.pots.map(p=>line(p.title,"Всего на конец периода · "+statMoney(p.balance)+(p.target>0?" из "+statMoney(p.target):""),`<b>${p.change>0?"+":""}${statMoney(p.change)}</b>`)).join("")||nil("Копилок пока нет.");
+  const reportNav=()=>`<div class="rbox">${navBtn("statistics","За месяц",S.tab==="statistics"?"primary":"soft")}${navBtn("weekly","За неделю",S.tab==="weekly"?"primary":"soft")}</div>`;
+  function monthlyView(){
+    const ym=S.reportMonth||thisYm(), start=ym+"-01",end=ym===thisYm()?today():monthDate(ym,31);
+    const r=familyReport(reportData(),start,end);
+    const prev=shiftMonth(ym,-1),prevEnd=monthDate(prev,ym===thisYm()?+end.slice(-2):31);
+    const last=familyReport(reportData(),prev+"-01",prevEnd);
+    const days=diff(end,start)+1;
+    const compare=last.count?[["Доходы","inc"],["Расходы","out"],["Накопления за вычетом снятий","save"]].map(([n,k])=>{
+      const v=cents(r[k]-last[k]);
+      return line(n,"Было "+statMoney(last[k]),`<b>${v>0?"+":""}${statMoney(v)}</b>`);
+    }).join(""):nil("Для сравнения пока нет записей за предыдущий месяц.");
+    const opts=Array.from(new Set([thisYm(),ym,...facts().map(m=>m.date.slice(0,7)),...Array.from({length:13},(_,i)=>shiftMonth(thisYm(),-i))])).sort().reverse();
+    const select=`<select class="sel" data-rmonth aria-label="Месяц статистики">${opts.map(k=>`<option value="${k}" ${ym===k?"selected":""}>${esc(monthName(k))}</option>`).join("")}</select>`;
+    return reportNav()+block("Статистика за месяц",select+nil(showPeriod(start,end)+" · Вся семья")+summaries(r)+
+       nil("В среднем за день потратили "+statMoney(r.out/days)+". Внутренние переводы исключены. Изменение остатка учитывает пополнения и снятия из копилок.")+
+       (r.count?"":nil("За этот месяц пока нет операций.")))+
+       `<div class="hgrid"><div>${block("Куда ушли деньги",categoryBars(r.expenses,r.out))}${block("Откуда поступили деньги",categoryBars(r.income,r.inc))}</div><div>${block("По сравнению с прошлым месяцем",nil(showPeriod(prev+"-01",prevEnd))+compare)}${block("Движение по копилкам",periodPots(r))}</div></div>`;
+  }
+  function weeklyView(){
+    const now=today(),end=sunday(now),start=addDays(end,-6);
+    const record=S.weeks[S.weekKey];
+    const r=record?.report||familyReport(reportData(),start,now,true);
+    const options=Object.keys(S.weeks).sort().reverse();
+    const select=`<select class="sel" data-week aria-label="Неделя"><option value="">Текущая неделя</option>${options.map(d=>`<option value="${esc(d)}" ${S.weekKey===d?"selected":""}>${esc(showPeriod(addDays(d,-6),d))}</option>`).join("")}</select>`;
+    const list=arr=>arr.map(a=>line(a.title,hDate(a.date),"<b>"+statMoney(a.amount)+"</b>")).join("");
+    const period=showPeriod(addDays(r.to,1),r.nextEnd);
+    const upcoming=block("Ближайшие платежи",nil(period)+
+        (list(r.upcoming)||nil("Платежей на эти даты нет."))+
+        (r.late.length?'<h3>Ещё не отмечены оплаченными</h3>'+list(r.late):"")+
+        line("Всего к оплате","Включая неотмеченные платежи","<b>"+statMoney(sumAmt([...r.late,...r.upcoming]))+"</b>")+
+        line("В наличии","Без денег в копилках","<b>"+statMoney(r.available)+"</b>")+
+        line("Нужно заработать","Для указанных платежей без прочих трат","<b class='hin'>"+statMoney(r.needed)+"</b>"));
+    return reportNav()+block("Семейный отчёт",select+
+      nil(showPeriod(r.from,r.to)+(record?" · Сохранено в "+new Date(record.at).toLocaleTimeString("ru-RU",{timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit"})+" мск":" · По сегодняшнее число"))+
+      summaries(r)+nil(window.__standalone?"По воскресеньям в 19:00 мск сохраняем отчёт за неделю. Для уведомлений включите колокольчик на каждом телефоне.":"В демоверсии показан пример. В рабочей CRM отчёт сохраняется каждое воскресенье в 19:00 мск."))+
+      `<div class="hgrid"><div>${upcoming}</div><div>${block("Изменение накоплений",periodPots(r))}${block("Расходы за неделю",categoryBars(r.expenses,r.out))}</div></div>`;
+  }
+  function openReportLink(){
+    const m=location.hash.match(/^#week=(\d{4}-\d{2}-\d{2})$/);
+    if(m){S.weekKey=m[1];S.tab="weekly"}
+    else if(location.hash==="#week")S.tab="weekly";
+    else if(location.hash==="#month")S.tab="statistics";
+    else if(location.hash==="#voice")S.tab="voice";
+    else return;
+    renderAll();window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange",openReportLink);
+  $("#view").addEventListener("change",e=>{
+    if(e.target.hasAttribute("data-rmonth")){S.reportMonth=e.target.value;renderView()}
+    if(e.target.hasAttribute("data-week")){S.weekKey=e.target.value;renderView()}
+  });
+
   function viewHome(){
     const a=overview();
     const explain=[["На начало месяца",a.opening],["Получили",a.inc],["Потратили",-a.out],["В накопления за вычетом снятий",-a.saved],["Осталось оплатить",-a.pending]];
@@ -2687,18 +2777,18 @@ body{margin:0}
        <div class="hdaily">${a.free<0?"Проверьте предстоящие платежи и остаток на начало месяца":`По ${num(a.daily)} в день · осталось ${a.days} ${plural(a.days,["день","дня","дней"])}`}</div>
        ${S.calc?`<div class="hcalc">${explain.map(([l,n])=>`<div class="hspread"><span>${l}</span><b>${num(n)}</b></div>`).join("")}<p>Учитываем полученные деньги и непогашенные платежи до конца месяца. Остаток с прошлого месяца укажите вручную без денег в копилках.</p>${action("opening","Указать остаток","","soft")}</div>`:""}
        <div class="hstats">${[["Доходы",a.inc],["Расходы",a.out],["К оплате",a.pending],[a.saved<0?"Из копилок":"Отложили",Math.abs(a.saved)]].map(([k,v])=>`<div><span>${k}</span><b>${num(v)}</b></div>`).join("")}</div>
-       ${S.canWrite?`<div class="hpair">${action("in",glyph("in")+"Доход")}${action("out",glyph("out")+"Расход")}</div>`:""}
+       ${S.canWrite?`<div class="hpair">${action("in",glyph("in")+"Доход")}${action("out",glyph("out")+"Расход")}</div>${navBtn("voice",glyph("mic")+"Записать голосом","voiceStart")}`:""}
     </section>
-    <div class="hgrid"><div>${plansCard(false)}${recent(a.rows)}</div><div>${security()}${targets(false)}</div></div></div>`;
+    <div class="rbox">${navBtn("statistics","Статистика за месяц","soft")}${navBtn("weekly","Отчёт за неделю","soft")}</div><div class="hgrid"><div>${plansCard(false)}${recent(a.rows)}</div><div>${security()}${targets(false)}</div></div></div>`;
   }
   function viewLedger(){
     const ym=S.month;
     const rows=ordered(S.money.filter(m=>isISO(m.date)&&m.date.startsWith(ym)&&(!S.kind||m.type===S.kind&&!m.transfer)));
     return block("История",`<div class="hbuttons"><input type="month" class="inp" aria-label="Месяц" data-hmonth value="${ym}"><select class="sel" data-kind aria-label="Тип операций">${[["","Все операции"],["in","Доходы"],["out","Расходы"],["save","Накопления"]].map(([k,l])=>`<option value="${k}" ${S.kind===k?"selected":""}>${l}</option>`).join("")}</select></div>
-       <ul class="hlist">${rows.map((m,i)=>(rows[i-1]?.date!==m.date?`<li class="hday">${esc(rel(m.date))}</li>`:"")+moneyRow(m)).join("")||"<li>Нет записей за выбранный период.</li>"}</ul>`,navBtn("budget","Отчёты"));
+       <ul class="hlist">${rows.map((m,i)=>(rows[i-1]?.date!==m.date?`<li class="hday">${esc(rel(m.date))}</li>`:"")+moneyRow(m)).join("")||"<li>Нет записей за выбранный период.</li>"}</ul>`,navBtn("statistics","Статистика"));
   }
   function viewMore(){
-    return block("Ещё",`<div class="hmenu">${Object.entries({budget:"Подробный бюджет и лимиты",salary:"Зарплата",today:"Сегодня",all:"Все дела",goals:"Цели и шаги",family:"Семья и настройки"}).map(([k,l])=>navBtn(k,l,"soft")).join("")}</div>`);
+    return block("Ещё",`<div class="hmenu">${Object.entries({statistics:"Статистика за месяц",weekly:"Семейный отчёт",voice:"Записать голосом",budget:"Подробный бюджет и лимиты",salary:"Зарплата",today:"Сегодня",all:"Все дела",goals:"Цели и шаги",family:"Семья и настройки"}).map(([k,l])=>navBtn(k,l,"soft")).join("")}</div>`);
   }
   const dialog=$("#houseForm");
   const types={in:"Доход",out:"Расход",task:"Новое дело",plan:"Новый платёж",pay:"Отметить оплату",pot:"Новая копилка",put:"Пополнить",take:"Снять",reserve:"Подушка безопасности",months:"Размер подушки",opening:"Остаток на начало месяца",remove:"Удалить план"};
@@ -2788,8 +2878,18 @@ body{margin:0}
     if(b.dataset.entry)openEntry(b.dataset.entry,b.dataset.key);
     if(b.hasAttribute("data-calc")){S.calc=!S.calc;renderView();}
     if(b.dataset.page){
-      S.tab=b.dataset.page;S.month=thisYm();S.kind="";S.editing=null;S.confirm=null;
+      if(S.saving)return toast("Сохраняем операции");
+      if(window.familyMic?.active())return toast("Сначала завершите запись");
+      if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+      S.tab=b.dataset.page;
+      if(S.tab==="weekly")S.weekKey=S.weeks[today()]?today():"";
+      if(S.tab==="statistics")S.reportMonth=thisYm();
+      S.month=thisYm();S.kind="";S.editing=null;S.confirm=null;
       if(!compact())S.filter="all";renderAll();window.scrollTo({top:0,behavior:"instant"});
+      if(S.tab==="voice" && S.canWrite){
+        if(window.familyMic)window.familyMic.begin();
+        else status("Используйте микрофон на клавиатуре телефона или введите текст.");
+      }
     }
   });
   $("#view").addEventListener("change",e=>{
@@ -2813,7 +2913,7 @@ body{margin:0}
     else if (!S.loaded.family || !S.loaded.tasks || (compact() && !["budget","money","funds","payments","debts","goals"].every(k=>S.loaded[k]))) html = `<div class="state"><strong>Загружаю общий список…</strong>Дела появятся здесь через пару секунд.</div>`;
     else if (!S.people.length) html = S.canWrite ? emptyFamily() : `<div class="state"><strong>Список ещё не настроен</strong>Попросите владельца открыть страницу.</div>`;
     else html = (S.canWrite ? "" : `<div class="ro-banner">Вы смотрите список без права изменений. Попросите владельца пригласить вас с правом редактирования.</div>`) +
-      ({ home:viewHome, plans:()=>plansCard(true), pots:()=>targets(true)+security(), ledger:viewLedger, more:viewMore, today: viewToday, all: viewAll, goals: viewGoals, budget: viewBudget, salary: viewSalary, family: viewFamily }[S.tab] || viewToday)();
+      ({ weekly:weeklyView,statistics:monthlyView,voice:()=>block("Можно сказать так",nil("Получил за объект 85 тысяч, помощнику отдал 10 тысяч, заправился на 3 тысячи, купил продуктов на 5 тысяч.")+nil("Проверьте суммы, категории и имя в каждой строке. Сохранение только после подтверждения.")+navBtn("home","На главную","soft")),home:viewHome, plans:()=>plansCard(true), pots:()=>targets(true)+security(), ledger:viewLedger, more:viewMore, today: viewToday, all: viewAll, goals: viewGoals, budget: viewBudget, salary: viewSalary, family: viewFamily }[S.tab] || viewToday)();
     v.innerHTML = html;
 
     for (const id in keep) {
@@ -2831,7 +2931,7 @@ body{margin:0}
     salary: { title: "Зарплата", sub: "Скажите, что пришло: аванс, зарплата или премия.", ph: "Пришёл аванс 40 тысяч. Премия 15 тысяч.", btn: "Разобрать", kinds: ["income"] },
     money: { title: "Доходы и траты", sub: "Скажите, сколько потратили, получили или отложили.", ph: "Потратил 3 500 на продукты. Светлане пришла зарплата 80 тысяч. Отложили 10 тысяч на отпуск.", btn: "Разобрать", kinds: ["expense", "income", "save"] },
   };
-  const modeOf = (tab) => compact() ? null : (tab === "goals" ? "goals" : tab === "budget" ? "money" : tab === "salary" ? "salary" : tab === "family" ? null : "tasks");
+  const modeOf = (tab) => tab==="voice"?"money":compact() ? null : (tab === "goals" ? "goals" : tab === "budget" ? "money" : tab === "salary" ? "salary" : tab === "family" ? null : "tasks");
   function renderCapture() {
     const mode = modeOf(S.tab);
     const box = $("#capture");
@@ -2848,8 +2948,8 @@ body{margin:0}
     const m = mode === "salary" && salMode() === "percent"
       ? { ...MODES.salary, sub: "Скажите, сколько выплатили зарплаты. Число можно назвать или поправить потом.", ph: "Выплатил Светлане 20 тысяч за октябрь." } : MODES[mode];
     box.dataset.mode = mode;
-    $("#capLabel").textContent = m.title;
-    $("#capSub").textContent = m.sub;
+    $("#capLabel").textContent = S.tab==="voice"?"Голосовой ввод":m.title;
+    $("#capSub").textContent = S.tab==="voice"?"Назовите операции и нажмите «Готово». Можно ввести текст.":m.sub;
     $("#dictation").placeholder = m.ph;
     $("#parseBtn").textContent = m.btn;
     $("#altAdd").hidden = mode !== "tasks";
@@ -2864,7 +2964,7 @@ body{margin:0}
     $("#fab").hidden = $("#capture").hidden;
   }
 
-  function renderAll() { document.body.classList.toggle("simple",compact()); renderHeader(); renderChips(); renderTabs(); renderView(); renderCaptureSelects(); renderCrest(); }
+  function renderAll() { document.body.classList.toggle("simple",compact()); document.body.classList.toggle("voice-mode",S.tab==="voice"); renderHeader(); renderChips(); renderTabs(); renderView(); renderCaptureSelects(); renderCrest(); }
 
   // ---- dictation parsing ----
   function splitPlain(text) {
@@ -2891,7 +2991,7 @@ body{margin:0}
   async function parse() {
     const text = $("#dictation").value.trim();
     if (!text) { status("Сначала надиктуйте или напишите дело.", true); $("#dictation").focus(); return; }
-    if (!S.sample) return addPlain();
+    if (!S.sample) return S.tab==="voice"?status("Разбор пока недоступен",true):addPlain();
     const btn = $("#parseBtn");
     const mode = S.capMode || "tasks";
     btn.disabled = true; status("Раскладываю по полочкам…", false, true);
@@ -2937,6 +3037,7 @@ ${funds}
     parseCtl = new AbortController();
     try {
       const arr = await S.sample.json(prompt, { modelTier: "quick", signal: parseCtl.signal });
+      if(S.capMode!==mode||$("#dictation").value.trim()!==text)return;
       const valid = new Set([...S.people.map((p) => p.id), "both"]);
       const goalIds = new Set(S.goals.map((g) => g.id));
       const fundIds = new Set(S.funds.map((f) => f.id));
@@ -3042,30 +3143,52 @@ ${funds}
 
   async function savePreview() {
     const items = S.preview || [];
+    if(S.saving||!items.length||!S.canWrite)return;
+    const balances=new Map(S.funds.map(f=>[f.id,savedFor(f)]));
     for (const x of items) {
+      if (isMoney(x.kind)){
+        if(!/^[-+]?\d+(?:[.,]\d{1,2})?$/.test(String(x.amount??"").replace(/\s/g,""))){toast("Укажите сумму в рублях цифрами");return}
+        if(x.date&&x.date>today()){toast("Будущий платёж добавьте в планы");return}
+        if(x.kind==="save"){
+          if(!balances.has(x.fund)){toast("Выберите копилку");return}
+          const after=cents(balances.get(x.fund)+parseAmount(x.amount,true));
+          if(after<0){toast("В копилке недостаточно денег");return}
+          balances.set(x.fund,after);
+        }
+      }
       if (isMoney(x.kind) && parseAmount(x.amount, x.kind === "save") == null) { toast(`Укажите сумму: ${x.title || KIND_LABEL[x.kind]}`); return; }
       if (x.kind === "goal" && x.metric && x.metric !== "steps" && parseAmount(x.target) == null) { toast("Укажите сумму цели"); return; }
       if (x.kind === "goal" && x.metric !== "steps" && !String(x.title || "").trim()) x.title = METRIC_LABEL[x.metric] + " " + rub(parseAmount(x.target));
       if (!isMoney(x.kind) && !String(x.title || "").trim()) { toast("У дела или цели нет названия"); return; }
     }
+    S.saving=true; $("#preview").inert=true;
     const btn = $('#preview [data-pv="save"]'); if (btn) btn.disabled = true;
     try {
       for (const g of items.filter((x) => x.kind === "goal")) await addGoal({ title: g.title.trim(), who: g.who, start: g.start, end: g.end || g.date, metric: g.metric, target: g.metric === "steps" ? null : parseAmount(g.target) });
       for (const t of items.filter((x) => x.kind === "task")) await addTask({ ...t, title: t.title.trim() });
-      for (const m of items.filter((x) => isMoney(x.kind))) await addMoney({
+      const rows=items.filter(x=>isMoney(x.kind)).map(m=>({
+        id:m.voiceId ||= "v_"+crypto.randomUUID().replaceAll("-",""),by:S.me||null,
         type: m.kind === "income" ? "in" : m.kind === "save" ? "save" : "out", amount: parseAmount(m.amount, m.kind === "save"),
         cat: m.kind === "save" ? null : m.category, note: (m.title || "").trim(), who: m.who, date: m.date || today(), fund: m.kind === "save" ? m.fund : null, transfer: S.capMode === "salary" && salMode() === "percent" && m.kind === "income",
-      });
+      }));
+      if(rows.length&&S.db.saveVoice)await write(db=>db.saveVoice(rows));
+      else for(const m of rows)await addMoney(m);
       S.preview = null; renderPreview();
       $("#dictation").value = ""; ls.set("draft:" + (S.capMode || "tasks"), "");
+      status("");
+      if(S.tab==="voice"){if(location.hash)history.replaceState(null,"",location.pathname+location.search);S.tab="home";renderAll();window.scrollTo(0,0);}
       toast(`Сохранено: ${items.length}`);
     } catch (e) { if (btn) btn.disabled = false; }
+    finally {S.saving=false;$("#preview").inert=false;}
   }
 
   // ---- events ----
   $("#parseBtn").addEventListener("click", parse);
   $("#plainBtn").addEventListener("click", addPlain);
-  $("#dictation").addEventListener("input", (e) => ls.set("draft:" + (S.capMode || "tasks"), e.target.value));
+  $("#dictation").addEventListener("input", (e) => {
+    if(S.preview&&!S.saving){S.preview=null;renderPreview()}
+    ls.set("draft:" + (S.capMode || "tasks"), e.target.value);
+  });
   $("#fab").addEventListener("click", () => { const c = $("#capture"); c.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" }); setTimeout(() => $("#dictation").focus(), 300); });
   $("#dictation").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); S.sample ? parse() : addPlain(); } });
 
@@ -3096,6 +3219,9 @@ ${funds}
 
   $("#tabs").addEventListener("click", (e) => {
     const b = e.target.closest("[data-tab]"); if (!b) return;
+    if(S.saving)return toast("Сохраняем операции");
+      if(window.familyMic?.active())return toast("Сначала завершите запись");
+    if(location.hash)history.replaceState(null,"",location.pathname+location.search);
     window.scrollTo({top:0,behavior:"instant"}); S.kind=""; S.month=thisYm(); S.tab = b.dataset.tab; ls.set("tab", S.tab); S.editing = null; S.confirm = null; S.salaryEdit = false; renderAll();
   });
   $("#chips").addEventListener("click", (e) => {
@@ -3104,7 +3230,7 @@ ${funds}
   });
   $("#whoBox").addEventListener("click", (e) => {
     const m = e.target.closest("[data-me]"); if (m) return chooseMe(m.dataset.me);
-    const g = e.target.closest("[data-tabgo]"); if (g) { S.tab = g.dataset.tabgo; ls.set("tab", S.tab); renderAll(); }
+    const g = e.target.closest("[data-tabgo]"); if(g&&window.familyMic?.active())return toast("Сначала завершите запись"); if (g) { S.tab = g.dataset.tabgo; ls.set("tab", S.tab); renderAll(); }
   });
 
   $("#view").addEventListener("click", async (e) => {
@@ -3407,7 +3533,7 @@ ${funds}
   $("#helpBtn").addEventListener("click", () => { help.hidden = !help.hidden; if (!help.hidden) help.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
 
   // ---- boot ----
-  renderAll();
+  openReportLink();renderAll();
   (async () => {
     if (!window.claude || typeof window.claude.use !== "function") { S.noDb = true; renderAll(); return; }
     const [db, user, sample] = await Promise.all([
@@ -3453,9 +3579,10 @@ ${funds}
       renderAll();
     }, fail);
     db.collection("budget").onSnapshot(snap=>{
-      S.once=[]; S.opening={};
+      S.once=[]; S.opening={}; S.weeks={};
       for(const doc of snap.docs){
         const d=doc.data();
+        if(/^weekly_\d{4}-\d{2}-\d{2}$/.test(doc.id)&&d.report)S.weeks[doc.id.slice(7)]=d;
         if(doc.id.startsWith("open_"))S.opening[doc.id.slice(5)]=+d.amount||0;
         if(d.kind==="once" && isISO(d.date))S.once.push({...d,id:doc.id});
       }
